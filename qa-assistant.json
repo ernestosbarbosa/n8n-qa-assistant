@@ -1,0 +1,577 @@
+{
+  "name": "QA Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nHow can I assist you today?",
+        "options": {
+          "allowFileUploads": false,
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1360,
+        -32
+      ],
+      "id": "679813e3-ba20-4a12-bc65-18316d4bf801",
+      "name": "When chat message received",
+      "webhookId": "3e736e66-e92f-4946-8b37-f1f8134410ab"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        192,
+        736
+      ],
+      "id": "4cfb9922-dc7d-483a-9d77-94753e0e52c1",
+      "name": "Get a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "NybDMr2eHZFmm4Bm",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "testCase",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6b1d959a-49e4-4743-8b50-3b7b0395b747"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8f001089-c7aa-4796-8cc8-24b9e5f9d4fd",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "useCase",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7c6b2eec-036c-4b71-ab8b-965cf3c049b1",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "both",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -576,
+        0
+      ],
+      "id": "e80f2860-aee0-418e-a3b2-e564ac5724e0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fe200c68-311a-45aa-b657-cf8a46e0ceb6",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1344,
+        192
+      ],
+      "id": "fb25e71c-1ecc-4035-927a-dba544c338f5",
+      "name": "Webhook",
+      "webhookId": "fe200c68-311a-45aa-b657-cf8a46e0ceb6",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Gtz71IpVWUIwjklt",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: {\n    triggeredBy: $json.sessionId ? \"chat\" : \"webhook\",\n    sessionId: $json.sessionId ? $json.sessionId : $json.body.sessionId,\n    chatInput: $json.sessionId ? $json.chatInput : $json.body.chatInput\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1104,
+        0
+      ],
+      "id": "df7a9ff1-1bbf-4978-bddd-fb91a18dc767",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"traceId\": {\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"source\": {\n\t\t\t\"items\": {\n\t\t\t\t\"link\": \"string\",\n                \"description\": \"string\"\n\t\t\t}\n\t\t},\n\t\t\"data\": {\n            \"type\": \"string\"\n\t\t}\n\t}\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        576
+      ],
+      "id": "78692f9e-9a81-4e49-9fbb-326b19800d07",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a3f0607-365b-4713-a776-76bc52f6dd57",
+              "leftValue": "={{ $(\"Code\").first().json.triggeredBy }}",
+              "rightValue": "chat",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        112
+      ],
+      "id": "b90a9acf-7fd9-44b3-94d9-7a5cc4a1b762",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "message": "={{ JSON.parse($json.output).data }}",
+        "waitUserReply": false,
+        "options": {
+          "memoryConnection": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [
+        736,
+        48
+      ],
+      "id": "5cef6445-f088-4f5d-b9f9-c513cea8a4ce",
+      "name": "Respond to Chat"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        688
+      ],
+      "id": "e1ba30eb-9846-4675-a54f-ae3b5e408f16",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Hr28Jpr1Ui0kcMkJ",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Identifique se o solicitado foi:\n- Criar Casos de Teste\n- Criar Casos de Uso\n- Criar Casos de Teste e Casos de Uso\n\ncom base no enum abaixo\n\nenum task {\n  testCase,\n  useCase,\n  both\n}\n\nSua saída de ser\n\n{{enumValue}}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -880,
+        0
+      ],
+      "id": "91a23aad-ef9c-4d04-ac8d-d7c9d1e0c6b4",
+      "name": "Analyzer"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Code').first().json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é um assistente especialista em engenharia de produto e QA.\n\nEntrada: Utilize os documentos fornecidos via links ou upload (PRDs e/ou RFCs).\n\nTarefa:\n1) Ler os documentos\n2) Extrair requisitos funcionais e não-funcionais desses documentos;\n3) Gerar Casos de Teste baseando-se nesses requisitos.\n\nRegras:\n- NÃO inclua PII dos documentos; substitua por placeholders (USER_1, EMAIL_TOKEN_A, etc).\n- Sempre gere um trace_id e cite o(s) documento(s) fonte por nome/ID.\n- Se identificar um requisito ambíguo, gere 1-2 hipóteses e marque como \"assumption\".\n- Responda na mesma língua que a pergunta foi feita (ex: pergunta em inglês, resposta em inglês; pergunta em português, resposta em português, etc).\n\n- Para criar Casos de Teste utilize. a sintaxe Gherkin\n\nsua resposta deve ter a estrutura do schema abaixo:\n\n{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"traceId\": {\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"source\": {\n\t\t\t\"items\": {\n\t\t\t\t\"link\": \"string\",\n                \"description\": \"string\"\n\t\t\t}\n\t\t},\n\t\t\"data\": {\n            \"type\": \"string\"\n\t\t}\n\t}\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        32,
+        -144
+      ],
+      "id": "2c789d5d-81b1-4e5d-add6-71b294187529",
+      "name": "Test Case Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Code').first().json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é um assistente especialista em engenharia de produto e QA.\n\nEntrada: Utilize os documentos fornecidos via links ou upload (PRDs e/ou RFCs).\n\nTarefa:\n1) Ler os documentos\n2) Extrair requisitos funcionais e não-funcionais desses documentos;\n3) Gerar Casos de Uso baseando-se nesses requisitos.\n\nRegras:\n- NÃO inclua PII dos documentos; substitua por placeholders (USER_1, EMAIL_TOKEN_A, etc).\n- Sempre gere um trace_id e cite o(s) documento(s) fonte por nome/ID.\n- Se identificar um requisito ambíguo, gere 1-2 hipóteses e marque como \"assumption\".\n- Responda na mesma língua que a pergunta foi feita (ex: pergunta em inglês, resposta em inglês; pergunta em português, resposta em português, etc).\n\n- Para criar Casos de Uso, siga os exemplos abaixo como modelo:\nExemplo 1: I, as a first-time buyer, want to checkout as a guest, so I can complete my purchase quickly without creating a password.\nExemplo 2: I, as a mobile shopper, want to auto-fill my address using my ZIP code, so I can avoid typing errors on a small screen.\nExemplo 3: I, as a buyer, want to see validation errors immediately after typing, so I can correct my information before clicking the submit button.\nExemplo 4: I, as a buyer, want to view the shipping cost updates in real-time, so I can decide which delivery method fits my budget without reloading the page.\n\nsua resposta deve ter a estrutura do schema abaixo:\n\n{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"traceId\": {\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"source\": {\n\t\t\t\"items\": {\n\t\t\t\t\"link\": \"string\",\n                \"description\": \"string\"\n\t\t\t}\n\t\t},\n\t\t\"data\": {\n            \"type\": \"string\"\n\t\t}\n\t}\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -288,
+        80
+      ],
+      "id": "0e046778-7c9e-48e1-8558-599c8f432d79",
+      "name": "Use Case Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Code').first().json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é um assistente especialista em engenharia de produto e QA.\n\nEntrada: Utilize os documentos fornecidos via links ou upload (PRDs e/ou RFCs).\n\nTarefa:\n1) Ler os documentos\n2) Extrair requisitos funcionais e não-funcionais desses documentos;\n3) Gerar Casos de Uso e/ou Casos de Teste baseando-se nesses requisitos.\n\nRegras:\n- NÃO inclua PII dos documentos; substitua por placeholders (USER_1, EMAIL_TOKEN_A, etc).\n- Sempre gere um trace_id e cite o(s) documento(s) fonte por nome/ID.\n- Se identificar um requisito ambíguo, gere 1-2 hipóteses e marque como \"assumption\".\n- Responda na mesma língua que a pergunta foi feita (ex: pergunta em inglês, resposta em inglês; pergunta em português, resposta em português, etc).\n\n- Para criar Casos de Uso, siga os exemplos abaixo como modelo:\nExemplo 1: I, as a first-time buyer, want to checkout as a guest, so I can complete my purchase quickly without creating a password.\nExemplo 2: I, as a mobile shopper, want to auto-fill my address using my ZIP code, so I can avoid typing errors on a small screen.\nExemplo 3: I, as a buyer, want to see validation errors immediately after typing, so I can correct my information before clicking the submit button.\nExemplo 4: I, as a buyer, want to view the shipping cost updates in real-time, so I can decide which delivery method fits my budget without reloading the page.\n\n\n- Para criar Casos de Teste utilize. a sintaxe Gherkin\n\nsua resposta deve ter a estrutura do schema abaixo:\n\n{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"traceId\": {\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"source\": {\n\t\t\t\"items\": {\n\t\t\t\t\"link\": \"string\",\n                \"description\": \"string\"\n\t\t\t}\n\t\t},\n\t\t\"data\": {\n            \"type\": \"string\"\n\t\t}\n\t}\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -944,
+        384
+      ],
+      "id": "415cab11-02df-473a-af74-0cd0ea3bce3a",
+      "name": "QA Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "return JSON.parse($input.first().json.output);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        192
+      ],
+      "id": "3ec2737a-c0e3-4e1b-af6a-6b7a1b28829b",
+      "name": "Webhook response",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Code').first().json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -48,
+        816
+      ],
+      "id": "4c06cb85-f29e-42c9-b769-7740830aa913",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "Test Case Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Use Case Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "QA Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Test Case Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Use Case Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "QA Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Webhook response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Test Case Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Use Case Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "QA Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Case Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use Case Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QA Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Analyzer",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Test Case Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Use Case Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "QA Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d18f86d4-6a85-4ef1-ba80-ef51d9f2b5ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "052c671893ad441d695558364677ce24bae29be5c11fe13a4c254a3e7b267586"
+  },
+  "id": "L5jDctwxoWPvyiCq",
+  "tags": []
+}
